@@ -1196,8 +1196,9 @@ $('btn-novo-sabor').addEventListener('click', () => {
 $('modal-sabor-close').addEventListener('click', () => $('modal-sabor').classList.remove('open'));
 $('btn-salvar-sabor').addEventListener('click', salvarSabor);
 
-// Fechar modais clicando fora
+// Fechar modais clicando fora (exceto o pedido do cliente: um clique sem querer apagava o pedido)
 document.querySelectorAll('.modal').forEach(modal => {
+  if (modal.id === 'modal-pedido') return;
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
 });
 
@@ -1823,7 +1824,12 @@ $('btn-politica-login').addEventListener('click', e => { e.preventDefault(); $('
 $('modal-politica-close').addEventListener('click', () => $('modal-politica').classList.remove('open'));
 
 $('btn-abrir-pedido').addEventListener('click', abrirModalPedido);
-$('modal-pedido-close').addEventListener('click', () => $('modal-pedido').classList.remove('open'));
+$('modal-pedido-close').addEventListener('click', () => {
+  const concluido = $('pedido-step-3') && $('pedido-step-3').style.display !== 'none';
+  const temItens = Object.values(pedidoCarrinho).some(i => i.qtd > 0);
+  if (!concluido && temItens && !confirm('Sair do pedido? Os sabores escolhidos serão perdidos.')) return;
+  $('modal-pedido').classList.remove('open');
+});
 $('btn-verificar-telefone').addEventListener('click', verificarTelefone);
 $('pedido-telefone').addEventListener('keydown', e => { if (e.key === 'Enter') verificarTelefone(); });
 $('btn-revisar-pedido').addEventListener('click', abrirRevisao);
