@@ -15,6 +15,12 @@ router.get('/config', (req, res) => {
   });
 });
 
+// Chamada 1x por dia pelo Cron da Vercel (vercel.json) para o Supabase não pausar o banco por inatividade.
+router.get('/ping', wrap(async (req, res) => {
+  await db.get('SELECT 1 AS ok');
+  res.json({ ok: true, em: new Date().toISOString() });
+}));
+
 router.get('/sabores-publico', wrap(async (req, res) => {
   res.json(await db.all('SELECT id, nome, categoria, preco FROM sabores WHERE ativo=1 ORDER BY categoria, nome'));
 }));
