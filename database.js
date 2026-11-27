@@ -1,11 +1,28 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+const DATABASE_URL = process.env.DATABASE_URL && process.env.DATABASE_URL.trim();
+
+if (!DATABASE_URL) {
+  throw new Error('DATABASE_URL ausente. Configure a URL do PostgreSQL no arquivo .env antes de iniciar o sistema. Exemplo: postgresql://postgres:senha@localhost:5432/gigi_estoque');
+}
+
+let parsedUrl;
+try {
+  parsedUrl = new URL(DATABASE_URL);
+} catch (err) {
+  throw new Error(`DATABASE_URL inválida: "${DATABASE_URL}". Use o formato postgresql://usuario:senha@host:porta/nome_do_banco`);
+}
+
+const isLocalDatabase = parsedUrl.hostname.includes('localhost') || parsedUrl.hostname.includes('127.0.0.1');
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL && (process.env.DATABASE_URL.includes('supabase.com') || process.env.DATABASE_URL.includes('pooler') || !process.env.DATABASE_URL.includes('localhost')) 
-    ? { rejectUnauthorized: false } 
-    : false
+  connectionString: DATABASE_URL,
+  ssl: !isLocalDatabase ? { rejectUnauthorized: false } : false,
+});
+
+pool.on('error', (err) => {
+  console.error('Erro no pool de conexão PostgreSQL:', err.message);
 });
 
 class Database {
