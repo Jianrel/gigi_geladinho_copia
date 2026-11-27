@@ -1,11 +1,13 @@
 {
   "version": 2,
-  "crons": [
-    {
+  "schedules": {
+    "ping-banco": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Sao_Paulo",
       "path": "/api/ping",
-      "schedule": "0 12 * * *"
+      "requestMethod": "GET"
     }
-  ],
+  },
   "redirects": [
     {
       "source": "/((?!api/).*)",
